@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormFlow</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 20px; }
+    input { padding: 8px; flex: 1; }
+    button { padding: 8px 16px; cursor: pointer; }
+    li { margin-bottom: 8px; }
+    .version { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>FormFlow</h1>
+  <p class="version">Running version: <span id="ver">loading...</span></p>
+
+  <form id="sub-form">
+    <input id="name" placeholder="Your name" required />
+    <input id="message" placeholder="Message" required />
+    <button type="submit">Submit</button>
+  </form>
+
+  <ul id="list"></ul>
+
+  <script>
+    async function loadItems() {
+      const res = await fetch("/api/submissions");
+      const data = await res.json();
+      document.getElementById("ver").textContent = data.version || "unknown";
+      const ul = document.getElementById("list");
+      ul.innerHTML = (data.items || [])
+        .map((i) => `<li><strong>${i.name}</strong>: ${i.message}</li>`)
+        .join("");
+    }
+
+    document.getElementById("sub-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const message = document.getElementById("message").value;
+      await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, message }),
+      });
+      e.target.reset();
+      loadItems();
+    });
+
+    loadItems();
+  </script>
+</body>
+</html>

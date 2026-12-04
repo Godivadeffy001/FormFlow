@@ -1,0 +1,6 @@
+DOCKERHUB_USERNAME=your_dockerhub_username
+FRONTEND_TAG=sha-initial
+BACKEND_TAG=sha-initial
+POSTGRES_DB=formflow
+POSTGRES_USER=formflow_user
+POSTGRES_PASSWORD=change_this_strong_password
